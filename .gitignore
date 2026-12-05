@@ -17,3 +17,5 @@ uploads/
 private-data/
 # Local agent configuration
 .claude/settings.local.json
+# next dev --experimental-https (local certificate)
+certificates/

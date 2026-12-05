@@ -26,7 +26,6 @@ describe('disabled endpoints return 410 and never touch the database', () => {
     ['@/app/api/settings/api-keys/route', 'GET'],
     ['@/app/api/settings/api-keys/route', 'POST'],
     ['@/app/api/sync/bank/init/route', 'POST'],
-    ['@/app/api/sync/bank/callback/route', 'GET'],
     ['@/app/api/investments/sync/route', 'GET'],
     ['@/app/api/lumeu/route', 'GET'],
     ['@/app/api/lumeu/route', 'POST'],

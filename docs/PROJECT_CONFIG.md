@@ -92,10 +92,8 @@ From `.env.example` (placeholders, not live secrets):
 - `BYBIT_API_KEY`, `BYBIT_SECRET`
 - `BINANCE_API_KEY`, `BINANCE_SECRET`
 - `TRADING212_API_KEY`
-- `ENABLE_BANKING_APPLICATION_KEY`
-- `ENABLE_BANKING_APPLICATION_SECRET` (or `ENABLE_BANKING_PRIVATE_KEY_PATH`)
-- `ENABLE_BANKING_REDIRECT_URI`
-- `ENABLE_BANKING_ASPSP_COUNTRY`, `ENABLE_BANKING_ASPSP_NAME`
+- `ENABLE_BANKING_APPLICATION_ID`, `ENABLE_BANKING_PRIVATE_KEY_PATH` (file, mode 600, outside the repo), `ENABLE_BANKING_REDIRECT_URI` (D1, 2026-12-05; see `lib/connectors/enablebanking/client.ts`)
+- `FINANCE_OS_MASTER_KEY_FILE` (or `FINANCE_OS_MASTER_KEY`): secret vault master key (D0)
 
 Used in code but **not** listed in `.env.example`:
 
