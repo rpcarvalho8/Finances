@@ -8,7 +8,6 @@
  * - A personal connection (owner_user_id set) is managed and revoked only by its owner.
  * - A joint connection (owner_user_id NULL) can be managed by any member.
  */
-import crypto from 'crypto'
 import { getDb } from '../db'
 import { LedgerError } from '../ledger'
 import { decryptSecret, encryptSecret, loadMasterKey, type MasterKey } from '../secrets'
@@ -19,10 +18,7 @@ import type { ConnectionStatus } from './types'
 export const EXPIRY_WARNING_DAYS = 14
 const SECRET_NAME = /^[a-z][a-z0-9_]{0,63}$/
 
-/** Stable, non-reversible id for an external account / transaction id. */
-export function hashExternalRef(connector: string, externalId: string): string {
-  return crypto.createHash('sha256').update(`${connector}:${externalId.replace(/\s/g, '')}`).digest('hex').slice(0, 32)
-}
+export { hashExternalRef } from './refs'
 
 const aadFor = (connectionId: number, name: string) => `finance-os/connection/${connectionId}/${name}`
 
@@ -145,6 +141,30 @@ export async function getSecrets(householdId: number, connectionId: number, mk: 
   const out: Record<string, string> = {}
   for (const r of rows) out[String(r.name)] = decryptSecret(String(r.ciphertext), aadFor(connectionId, String(r.name)), mk)
   return out
+}
+
+export async function deleteSecret(householdId: number, connectionId: number, name: string): Promise<void> {
+  await loadConnection(householdId, connectionId)
+  await getDb().execute({ sql: `DELETE FROM connection_secrets WHERE connection_id = ? AND name = ?`, args: [connectionId, name] })
+}
+
+/** Raw connection row of the household (no secrets). */
+export async function getConnection(householdId: number, connectionId: number): Promise<{ id: number; connector: string; label: string; ownerUserId: number | null; status: ConnectionStatus; createdAt: string; consentExpiresAt: string | null }> {
+  const c = await loadConnection(householdId, connectionId)
+  return {
+    id: Number(c.id),
+    connector: String(c.connector),
+    label: String(c.label),
+    ownerUserId: c.owner_user_id === null ? null : Number(c.owner_user_id),
+    status: String(c.status) as ConnectionStatus,
+    createdAt: String(c.created_at),
+    consentExpiresAt: c.consent_expires_at === null ? null : String(c.consent_expires_at),
+  }
+}
+
+/** Throws 403 unless the user may manage this connection (owner, or any member for a joint one). */
+export async function assertCanManage(householdId: number, userId: number, connectionId: number): Promise<void> {
+  await loadManageable(householdId, userId, connectionId)
 }
 
 /** Revokes a connection: its secrets are deleted at once; history (sync runs, movements) stays. */

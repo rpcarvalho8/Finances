@@ -73,7 +73,16 @@ interface Connector {
 - **D0 feita**: `lib/secrets.ts` (cofre AES-256-GCM), `lib/connectors/` (interface, registo, `store.ts`), migração `0005_connections`. Ver BACKLOG D0.
 - Chave-mestra: `npm run secrets:init` cria `~/.config/finance-os/master.key` (600) e diz o que pôr em `.env.local` (`FINANCE_OS_MASTER_KEY_FILE`). Guarda uma cópia num gestor de passwords. Sem ela, as ligações desligam-se (os movimentos já importados ficam).
 - XTB: a API continua desligada (página da XTB não mudou desde 14-03-2025). Pluxee: continua sem API; nenhum agregador PSD2 cobre cartões refeição.
-- Cobertura Enable Banking em PT por confirmar na lista deles (a página precisa de JavaScript): ActivoBank, ABANCA e Revolut.
+- Cobertura confirmada pelo Rui (05-12-2026): aplicação de produção em modo restrito com ActivoBank, ABANCA e Revolut ligados.
+- **D1 feita**: página `/ligacoes` → escolher banco → autorizar no banco → associar cada conta do banco a uma conta da app → Sincronizar.
+
+### Configurar a D1 no PC (uma vez)
+
+1. `npm run secrets:init` e pôr `FINANCE_OS_MASTER_KEY_FILE=…` no `.env.local`.
+2. Guardar o `.pem` da aplicação fora do repositório (ex.: `~/.config/finance-os/enablebanking.pem`) e `chmod 600`.
+3. No `.env.local`: `ENABLE_BANKING_APPLICATION_ID` (ID da aplicação), `ENABLE_BANKING_PRIVATE_KEY_PATH` (caminho do `.pem`), `ENABLE_BANKING_REDIRECT_URI` (exatamente o registado; tem de terminar em `/api/sync/bank/callback`).
+4. O Enable Banking só aceita redirects `https`. Registar `https://localhost:3002/api/sync/bank/callback` e arrancar com `npm run dev:https` (certificado local do Next). Evitar túneis públicos (loca.lt): expõem a app à internet.
+5. `npm run db:migrate`, arrancar, abrir `/ligacoes`.
 
 ## 5. Segurança
 

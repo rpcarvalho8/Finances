@@ -82,7 +82,7 @@ Status keys: `done` | `open` | `blocked` (needs decision in [DECISIONS.md](./DEC
 - **Dependencies:** SEC-D01 (DECIDED option 1), OB-D01, OPS-D01.
 - **Acceptance criteria:** Old UUID no longer in source as a default; redirect URI from env with no tunnel hostname in git; provider console shows new key.
 - **Risks:** Breaks bank connect until Settings is reconfigured. **Do not put the new secret in the repo.** History still has the old private key at commit `170427a`.
-- **Status:** `blocked` on **human** Enable Banking console rotation (old UUID is burned). Code-side defaults are already gone.
+- **Status:** `done` (2026-12-05): Rui created a new production application in the Enable Banking console (restricted mode). The new key lives only on his PC. Code-side defaults were already gone.
 
 ---
 
@@ -288,8 +288,9 @@ Status keys: `done` | `open` | `blocked` (needs decision in [DECISIONS.md](./DEC
 ## D1 — Enable Banking (ActivoBank, ABANCA, Revolut)
 
 - **Objective:** PSD2 read-only consent, account mapping, sync into the ledger through the same dedupe as files, expiry warning.
-- **Dependencies:** D0, SEC-004 (new Enable Banking application; the old key is burned), confirmation that the three banks are in Enable Banking's PT list.
-- **Status:** `blocked` on Rui: new application in the Enable Banking console + bank list check.
+- **Dependencies:** D0, SEC-004 (done 2026-12-05: new production application, restricted mode, ActivoBank/ABANCA/Revolut accounts linked by Rui).
+- **Acceptance criteria:** JWT RS256 signed with a key file outside the repo (mode 600); consent started from `/ligacoes`, bank redirect to `/api/sync/bank/callback` matched by a single-use random state within the session's household (personal consents: owner only); session id and account list stored only encrypted; IBANs never stored or shown (hash + last 4 digits); each bank account mapped to a ledger account (existing or new); first sync starts the day after the last movement already in the account; re-sync never duplicates (provider transaction id, else content key); pending transactions skipped; 401/403 marks the consent expired; revoke deletes secrets and closes the bank session.
+- **Status:** `done` (2026-12-05). Migration `0006_connector_sync` (`ledger_movements.sync_run_id`, `connection_accounts.sync_from`; source stays `import`). Code: `lib/connectors/enablebanking/`, `lib/connectors/sync.ts`, `app/api/connections/**`, `app/api/sync/bank/callback`, `/ligacoes`. Removed the dead prototype clients `app/lib/enablebanking.ts` and `app/lib/gocardless.ts` (OB-D01: one vendor). Tests: `tests/enablebanking.test.ts` (fake API, throwaway RSA key). Not yet: automatic daily sync (manual button for now), non-EUR accounts, balances shown on the dashboard.
 
 ---
 
@@ -301,6 +302,6 @@ Status keys: `done` | `open` | `blocked` (needs decision in [DECISIONS.md](./DEC
 - [x] Decisions listed as PENDING *(SEC-D01/D02 decided 2026-09-20)*
 - [x] Security issues documented without secret contents
 - [x] SEC-001 / SEC-002 / SEC-003: PEM and `local.db` removed from HEAD; `*.pem` / `*.db` gitignored (history **not** purged)
-- [ ] SEC-004 human rotation of Enable Banking key in the provider console
+- [x] SEC-004 human rotation of Enable Banking key in the provider console
 - [ ] Human approval of remaining Phase 0 decisions (coordinator)
 - [ ] Then schedule blocked AUTH/DB items

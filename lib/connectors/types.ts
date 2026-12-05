@@ -20,6 +20,7 @@ export type ConnectionStatus = 'pending' | 'active' | 'expired' | 'revoked' | 'e
 /** What a connector receives when it runs: ids and decrypted secrets, server-side only. */
 export type ConnectionContext = {
   connectionId: number
+  connector: string
   householdId: number
   /** Decrypted secrets of this connection, by name. Never send to the client or log. */
   secrets: Readonly<Record<string, string>>
@@ -76,6 +77,13 @@ export interface Connector {
   capabilities: ConnectorCapability[]
   /** Names of the secrets this connector needs in the vault (e.g. ['session_id']). */
   secretNames: string[]
-  /** Read-only fetch of everything changed since `since` (ISO date). */
-  fetch(ctx: ConnectionContext, since: string): Promise<NormalizedBatch>
+  /** Read-only fetch of the requested accounts, each from its own start date. */
+  fetch(ctx: ConnectionContext, req: FetchRequest): Promise<NormalizedBatch>
+}
+
+export type FetchRequest = {
+  /** Accounts to read (by hash) and the first booking date to ask for (YYYY-MM-DD). */
+  accounts: Array<{ externalRefHash: string; since: string }>
+  /** Present when a person started the sync (PSD2: banks allow more calls then). */
+  psu?: { ipAddress?: string | null; userAgent?: string | null } | null
 }
