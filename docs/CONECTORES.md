@@ -1,6 +1,6 @@
 # Ligações diretas a bancos e corretoras — análise
 
-_17-11-2026 · complemento à Tarefa 0 (`docs/ANALISE_CLAUDE.md`). Decisão do Rui: ficheiros primeiro (fase B), depois ligações (fase D)._
+_17-11-2026 · complemento à Tarefa 0 (`docs/ANALISE_CLAUDE.md`). Decisão do Rui: ficheiros primeiro (fase B), depois ligações (fase D). **05-12-2026:** ligações diretas passam a via principal; D0 feita._
 
 ## Resumo
 
@@ -67,6 +67,13 @@ interface Connector {
 - Todos devolvem o mesmo `NormalizedBatch` (contas, movimentos em cêntimos + moeda, posições), que passa pelo mesmo pipeline da importação de ficheiros da B1: chave de deduplicação, pré-visualização na primeira vez, relatório de erros. Por isso a B1a (framework de importação) é a base dos conectores também.
 - Tabelas novas: `connections` (agregado, dono, conector, estado, consentimento até, última sincronização), `connection_secrets` (cifrados) e `sync_runs` (registo de cada sincronização).
 - Adicionar uma plataforma nova = escrever um módulo e registá-lo; sem mexer no esquema.
+
+## 4b. Estado em 05-12-2026
+
+- **D0 feita**: `lib/secrets.ts` (cofre AES-256-GCM), `lib/connectors/` (interface, registo, `store.ts`), migração `0005_connections`. Ver BACKLOG D0.
+- Chave-mestra: `npm run secrets:init` cria `~/.config/finance-os/master.key` (600) e diz o que pôr em `.env.local` (`FINANCE_OS_MASTER_KEY_FILE`). Guarda uma cópia num gestor de passwords. Sem ela, as ligações desligam-se (os movimentos já importados ficam).
+- XTB: a API continua desligada (página da XTB não mudou desde 14-03-2025). Pluxee: continua sem API; nenhum agregador PSD2 cobre cartões refeição.
+- Cobertura Enable Banking em PT por confirmar na lista deles (a página precisa de JavaScript): ActivoBank, ABANCA e Revolut.
 
 ## 5. Segurança
 

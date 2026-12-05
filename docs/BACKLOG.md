@@ -276,6 +276,23 @@ Status keys: `done` | `open` | `blocked` (needs decision in [DECISIONS.md](./DEC
 
 ---
 
+## D0 — Secret vault + connections + connector interface
+
+- **Objective:** Safe base for live read-only connectors (Enable Banking, OKX): encrypted secrets, connection status, sync log, one `Connector` interface.
+- **Dependencies:** B1a. Rui (2026-12-05) chose to move to APIs as the main path; the files stay as fallback and for old history.
+- **Acceptance criteria:** secrets stored only as AES-256-GCM ciphertext bound to their connection; master key outside DB and git (`FINANCE_OS_MASTER_KEY_FILE`, mode 600) and connectors fail closed without it; reversible migration `0005_connections` (`connections`, `connection_secrets`, `connection_accounts`, `sync_runs`); household-scoped (other household → 404); personal connections managed only by their owner; revoke deletes secrets at once; consent-expiry warning and expiry; sync runs logged.
+- **Status:** `done` (2026-12-05). Code: `lib/secrets.ts`, `lib/connectors/{types,registry,store}.ts`, `scripts/master-key.ts` (`npm run secrets:init`). Tests: `tests/connectors.test.ts`. No API routes or UI yet (they come with D1, when there is a real connector). Open for D1: movements from connectors need `ledger_movements.source` to accept a connector value (table rebuild) or a `sync_run_id` column.
+
+---
+
+## D1 — Enable Banking (ActivoBank, ABANCA, Revolut)
+
+- **Objective:** PSD2 read-only consent, account mapping, sync into the ledger through the same dedupe as files, expiry warning.
+- **Dependencies:** D0, SEC-004 (new Enable Banking application; the old key is burned), confirmation that the three banks are in Enable Banking's PT list.
+- **Status:** `blocked` on Rui: new application in the Enable Banking console + bank list check.
+
+---
+
 ## Phase 0 closure checklist
 
 - [x] Audit evidence collected
